@@ -1,0 +1,74 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to build and upload assets to
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+
+jobs:
+  build:
+    name: ${{ matrix.label }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: keybeam-client (macOS arm64)
+            bin: keybeam-client
+            target: aarch64-apple-darwin
+            runner: macos-latest
+          - label: keybeam-client (macOS x86_64)
+            bin: keybeam-client
+            target: x86_64-apple-darwin
+            runner: macos-latest
+          - label: keybeam-server (Linux x86_64)
+            bin: keybeam-server
+            target: x86_64-unknown-linux-gnu
+            runner: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+
+      - name: Build release binary
+        run: cargo build --release --locked -p ${{ matrix.bin }} --target ${{ matrix.target }}
+
+      - name: Package asset
+        shell: bash
+        run: |
+          set -euo pipefail
+          stage="dist/${{ matrix.bin }}"
+          mkdir -p "$stage"
+          cp "target/${{ matrix.target }}/release/${{ matrix.bin }}" "$stage/"
+          # Include service/udev/env examples alongside the server binary.
+          if [ "${{ matrix.bin }}" = "keybeam-server" ]; then
+            cp -R contrib "$stage/"
+          fi
+          asset="${{ matrix.bin }}-${TAG}-${{ matrix.target }}.tar.gz"
+          tar -C dist -czf "$asset" "${{ matrix.bin }}"
+          echo "ASSET=$asset" >> "$GITHUB_ENV"
+
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" "$ASSET" --repo "${{ github.repository }}" --clobber
