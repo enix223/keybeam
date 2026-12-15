@@ -1,0 +1,13 @@
+[package]
+name = "keybeam-protocol"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Wire protocol shared by the keybeam client and server"
+
+[dependencies]
+serde.workspace = true
+bincode.workspace = true
+hmac.workspace = true
+sha2.workspace = true
+chacha20poly1305.workspace = true

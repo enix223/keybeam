@@ -1,0 +1,18 @@
+[package]
+name = "keybeam-client"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "iced GUI that captures this machine's keyboard and mouse and sends them to a keybeam server"
+
+[[bin]]
+name = "keybeam-client"
+path = "src/main.rs"
+
+[dependencies]
+keybeam-protocol.workspace = true
+serde.workspace = true
+iced.workspace = true
+futures.workspace = true
+clap.workspace = true
+rand.workspace = true

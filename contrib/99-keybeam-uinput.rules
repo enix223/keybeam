@@ -1,0 +1,8 @@
+# Keybeam: allow members of the "input" group to create virtual input devices.
+# Install:
+#   echo uinput | sudo tee /etc/modules-load.d/uinput.conf
+#   sudo cp contrib/99-keybeam-uinput.rules /etc/udev/rules.d/
+#   sudo modprobe uinput
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+#   sudo usermod -aG input "$USER"     # then log out and back in
+KERNEL=="uinput", SUBSYSTEM=="misc", GROUP="input", MODE="0660", OPTIONS+="static_node=uinput"

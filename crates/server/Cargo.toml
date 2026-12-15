@@ -1,0 +1,21 @@
+[package]
+name = "keybeam-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Ubuntu/Linux server that injects keyboard and mouse events received from a keybeam client via /dev/uinput"
+
+[[bin]]
+name = "keybeam-server"
+path = "src/main.rs"
+
+[dependencies]
+keybeam-protocol.workspace = true
+serde.workspace = true
+tokio.workspace = true
+clap.workspace = true
+rand.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+evdev = "0.13"
+ksni = "0.3"

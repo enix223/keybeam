@@ -1,0 +1,20 @@
+# Example systemd *user* unit for keybeam-server (installed in ~/.config/systemd/user/).
+# The user must be in the "input" group (see contrib/99-keybeam-uinput.rules) and the unit
+# should start inside the graphical session so the tray icon can reach the session D-Bus.
+[Unit]
+Description=Keybeam keyboard and mouse sharing server
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+EnvironmentFile=-%h/.config/keybeam/server.env
+ExecStart=%h/.cargo/bin/keybeam-server
+Restart=on-failure
+RestartSec=2
+# Basic hardening; the process still needs /dev/uinput and the session D-Bus.
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=graphical-session.target
